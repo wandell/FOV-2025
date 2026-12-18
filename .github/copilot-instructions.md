@@ -8,6 +8,7 @@ Detailed, topic-specific guidance — formatting mechanics, notation standards, 
 
 **Formatting, mechanics, and editorial (apply across the whole book):**
 - `quarto-publishing-mechanics` — callouts, cross-references, BibTeX citations, footnotes, quotations, equation labels, standalone HTML export.
+- `git-workflow` — git branches, commits, pushing feature branches, pull requests on GitHub, and automatic post-merge cleanup (`scripts/git_post_merge_cleanup.sh`).
 - `bib-crossref-indexing` — where `paperpile.bib`/`local.bib` come from and how they're synced with the shared master library across the FISE-2025-Quarto / FOV-2025-Quarto / MRI-2026 projects.
 - `figure-and-image-conventions` — file format/storage/naming, caption style (captions render in the HTML margin), sizing, margin figures, multi-panel figures, video embedding.
 - `reproducible-computational-examples` — why this book has no live code chunks, and how to link out to the ISETCam/ISETBio MATLAB toolboxes instead.
@@ -33,7 +34,7 @@ When a task spans multiple domains or mixes formatting with substance (e.g. "add
 - `resources/` — supplementary material (md/html/qmd) not part of the main chapter sequence.
 - `styles/` — CSL bibliography styles and custom JS/CSS.
 - `local/` — local drafts and characterization files (not for general reference).
-- `scripts/` — Python/shell utilities (citation checking, bibliography key normalization, image reorganization).
+- `scripts/` — Python/shell utilities (citation checking, bibliography key normalization, image reorganization, post-merge git branch cleanup).
 - `paperpile.bib` — the bibliography, managed via `bibtex-tidy` (see `.github/workflows-reference/bibliography.md`).
 - `deprecate/` — superseded/draft material, including the full 1995 first-edition text; useful for historical terminology comparison, not for citing as current content.
 
@@ -51,6 +52,18 @@ These remain in `.github/workflows-reference/` because they're procedural/tool-s
 - `.github/workflows-reference/bibliography.md` — installing/configuring `bibtex-tidy`, troubleshooting silent formatting failures.
 - `.github/workflows-reference/debug.md` — `quarto check`, clean rebuilds, diagnosing stale/broken crossrefs.
 - `.github/workflows-reference/video-generation.md` — `ffmpeg` recipes for turning image sequences into looping/crossfade `.mp4` files (pair with the video-embedding syntax in `figure-and-image-conventions`).
+
+## Git workflow
+
+**Never push directly to `main`.** All work must be conducted on a feature branch and merged exclusively via a pull request (PR) on GitHub (<https://github.com/wandell/FOV-2025>).
+
+1. **Branch:** Always branch from an up-to-date `main`: `git checkout main && git pull origin main`, then `git checkout -b <branch-name>`.
+2. **Commit:** Keep commits localized and descriptive. Do not commit build artifacts (`_book/`, `.quarto/`).
+3. **Push:** Push the feature branch to origin: `git push -u origin <branch-name>`.
+4. **Open PR:** Create a pull request for review on GitHub using `gh pr create --web` (or `gh pr create --fill` and share the PR URL).
+5. **Review & CI:** Allow GitHub Actions (`ci.yml`) to check citations, render HTML, and verify internal links on the PR.
+6. **Merge & Cleanup:** Complete the merge on GitHub. Once merged (or before starting a new task while still on a merged feature branch), run `scripts/git_post_merge_cleanup.sh` to automatically switch to `main`, pull `origin/main`, and prune merged local branches.
+See `.github/skills/git-workflow/SKILL.md` for complete operating procedures.
 
 ## Style and communication rules
 
